@@ -6,9 +6,18 @@ import { fileURLToPath } from "node:url";
 const __dirname = fileURLToPath(new URL(".", import.meta.url));
 const SPRITES_DIR = resolve(__dirname, "../genie-backend/sprites");
 
-const SPRITE_MIME: Record<string, string> = {
-  ".png":  "image/png",
+const TECHTREE_DIR = resolve(__dirname, "aoe2techtree");
+
+const MIME: Record<string, string> = {
+  ".html": "text/html",
+  ".css":  "text/css",
+  ".js":   "application/javascript",
   ".json": "application/json",
+  ".png":  "image/png",
+  ".svg":  "image/svg+xml",
+  ".woff": "font/woff",
+  ".woff2": "font/woff2",
+  ".ttf":  "font/ttf",
 };
 
 export default defineConfig({
@@ -39,7 +48,16 @@ export default defineConfig({
           if (!req.url?.startsWith("/sprites/")) return next();
           const filePath = join(SPRITES_DIR, req.url.slice("/sprites/".length).split("?")[0]);
           if (!existsSync(filePath)) return next();
-          res.setHeader("Content-Type", SPRITE_MIME[extname(filePath)] ?? "application/octet-stream");
+          res.setHeader("Content-Type", MIME[extname(filePath)] ?? "application/octet-stream");
+          createReadStream(filePath).pipe(res as NodeJS.WritableStream);
+        });
+
+        // Serve aoe2techtree submodule for the embedded tech tree iframe
+        server.middlewares.use((req, res, next) => {
+          if (!req.url?.startsWith("/aoe2techtree/")) return next();
+          const filePath = join(TECHTREE_DIR, req.url.slice("/aoe2techtree/".length).split("?")[0].split("#")[0]);
+          if (!existsSync(filePath)) return next();
+          res.setHeader("Content-Type", MIME[extname(filePath)] ?? "application/octet-stream");
           createReadStream(filePath).pipe(res as NodeJS.WritableStream);
         });
       },

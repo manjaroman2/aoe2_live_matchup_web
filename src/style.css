@@ -202,8 +202,10 @@ main {
 
 /* ---- Match display ---- */
 #match-display {
+  position: relative;
   flex: 1;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
 }
@@ -347,6 +349,19 @@ main {
   color: var(--accent);
   padding: 0 14px 12px;
   letter-spacing: 0.03em;
+}
+
+.player-civ.clickable {
+  cursor: pointer;
+  transition: color 0.15s;
+}
+.player-civ.clickable:hover {
+  color: #fff;
+}
+.player-civ.active {
+  color: #fff;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 
@@ -551,4 +566,56 @@ main {
 #btn-watch-live:hover {
   background: var(--accent);
   color: #fff;
+}
+
+/* ---- Tech Tree Panel ---- */
+#match-display.has-techtree {
+  justify-content: flex-start;
+}
+
+#techtree-panel {
+  width: 100%;
+  margin-top: 16px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+  background: #1e1e1e;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+#techtree-panel[hidden] { display: none; }
+
+#techtree-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+#techtree-civ-label {
+  flex: 1;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+#btn-techtree-close {
+  font-size: 12px;
+  padding: 2px 8px;
+  border-color: var(--error);
+  color: var(--error);
+  flex-shrink: 0;
+}
+
+#techtree-iframe {
+  width: 100%;
+  flex: 1;
+  min-height: 0;
+  border: none;
+  background: #1e1e1e;
 }

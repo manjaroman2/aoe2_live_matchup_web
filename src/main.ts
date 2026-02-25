@@ -23,9 +23,14 @@ const searchControlsEl   = document.getElementById("search-controls")     as HTM
 const playerLockedEl     = document.getElementById("player-locked")       as HTMLDivElement;
 const lockedPlayerNameEl = document.getElementById("locked-player-name")  as HTMLSpanElement;
 const lockedPlayerIdEl   = document.getElementById("locked-player-id")    as HTMLSpanElement;
+const techtreePanel      = document.getElementById("techtree-panel")      as HTMLDivElement;
+const techtreeIframe     = document.getElementById("techtree-iframe")     as HTMLIFrameElement;
+const techtreeCivLabel   = document.getElementById("techtree-civ-label")  as HTMLSpanElement;
+const btnTechtreeClose   = document.getElementById("btn-techtree-close")  as HTMLButtonElement;
 
 // --- Core ---
 const client = new WsClient();
+let lockedProfileId: number | null = null;
 
 // --- Status display ---
 function applyStatus(status: WsStatus): void {
@@ -35,7 +40,42 @@ function applyStatus(status: WsStatus): void {
   btnSearch.disabled = status !== "connected";
 }
 
+let activeCiv: string | null = null;
+const matchDisplayEl = document.getElementById("match-display") as HTMLElement;
+
+function hideTechtree(): void {
+  techtreePanel.hidden = true;
+  techtreeIframe.src = "about:blank";
+  document.querySelector(".player-civ.active")?.classList.remove("active");
+  matchDisplayEl.classList.remove("has-techtree");
+  activeCiv = null;
+}
+
+function showTechtree(civName: string): void {
+  document.querySelector(".player-civ.active")?.classList.remove("active");
+  document.querySelectorAll(".player-civ[data-civ]").forEach(el => {
+    if ((el as HTMLElement).dataset.civ === civName) {
+      el.classList.add("active");
+    }
+  });
+  activeCiv = civName;
+  techtreeCivLabel.textContent = `${civName} Tech Tree`;
+  techtreeIframe.src = `/aoe2techtree/embed.html#${civName}`;
+  techtreePanel.hidden = false;
+  matchDisplayEl.classList.add("has-techtree");
+}
+
+function toggleTechtree(civName: string): void {
+  if (activeCiv === civName) {
+    hideTechtree();
+  } else {
+    showTechtree(civName);
+  }
+}
+
 function showSearchControls(): void {
+  lockedProfileId = null;
+  hideTechtree();
   playerLockedEl.hidden = true;
   searchControlsEl.hidden = false;
   playerNameInput.focus();
@@ -109,7 +149,7 @@ function formatElapsed(startedUnix: number): string {
 
 let matchTimerInterval: ReturnType<typeof setInterval> | null = null;
 
-function makePlayerCard(p: LivePlayer): HTMLDivElement {
+function makePlayerCard(p: LivePlayer, autoShowTechtree: boolean): HTMLDivElement {
   const card = document.createElement("div");
   card.className = "player-card";
   card.style.setProperty("--player-color", p.color_hex);
@@ -124,18 +164,29 @@ function makePlayerCard(p: LivePlayer): HTMLDivElement {
           <img src="https://www.google.com/s2/favicons?domain=aoe2recs.com&sz=32" alt="aoe2recs" class="site-favicon">
         </a>
       </span>`;
+  const civName = p.civilization ?? "undefined (aoe2recs bug)";
+  const clickable = !!p.civilization;
   card.innerHTML = `
     <div class="player-color-bar"></div>
     <div class="player-name">
       <span class="player-name-text">${nameText}${isAI ? "" : ` <span class="player-elo">(${p.rating_1v1 ?? p.rating})</span>`}</span>${links}
     </div>
-    <div class="player-civ">${p.civilization ?? "undefined (aoe2recs bug)"}</div>
+    <div class="player-civ${clickable ? " clickable" : ""}"${clickable ? ` data-civ="${p.civilization}"` : ""}>${civName}</div>
   `;
+  if (clickable) {
+    const civEl = card.querySelector(".player-civ") as HTMLDivElement;
+    civEl.addEventListener("click", () => toggleTechtree(p.civilization!));
+    if (autoShowTechtree) {
+      // Auto-open after render (deferred so DOM is ready)
+      queueMicrotask(() => showTechtree(p.civilization!));
+    }
+  }
   return card;
 }
 
 function renderMatch(live: LiveMatch): void {
   setBusy(false);
+  hideTechtree();
   matchMapEl.textContent = live.rms;
   matchLeaderboardEl.textContent = live.leaderboard || "";
   matchServerEl.textContent = live.server;
@@ -162,10 +213,12 @@ function renderMatch(live: LiveMatch): void {
 
   playersGridEl.innerHTML = "";
 
+  const is1v1 = live.players.length === 2 && !!lockedProfileId;
+
   if (teams.length <= 1) {
     // Single/no team: flat list
     for (const p of live.players) {
-      playersGridEl.appendChild(makePlayerCard(p));
+      playersGridEl.appendChild(makePlayerCard(p, is1v1 && p.id !== lockedProfileId));
     }
   } else {
     // Multiple teams: columns separated by VS
@@ -179,7 +232,7 @@ function renderMatch(live: LiveMatch): void {
       const col = document.createElement("div");
       col.className = "team-column";
       for (const p of players) {
-        col.appendChild(makePlayerCard(p));
+        col.appendChild(makePlayerCard(p, is1v1 && p.id !== lockedProfileId));
       }
       playersGridEl.appendChild(col);
     });
@@ -219,6 +272,7 @@ function renderSearchResults(results: ProfileSearchResult[]): void {
       placeholderTextEl.textContent = "";
       matchPlaceholder.hidden = false;
       const flagStr = r.country_code ? countryFlag(r.country_code) + " " : "";
+      lockedProfileId = r.id;
       lockPlayer(r.name, r.id, flagStr);
       setBusy(true);
       client.send(JSON.stringify({ profile_id: r.id }));
@@ -252,6 +306,7 @@ playerNameInput.addEventListener("keydown", (e) => {
   if (e.key === "Enter") searchPlayer();
 });
 btnSearchNew.addEventListener("click", showSearchControls);
+btnTechtreeClose.addEventListener("click", hideTechtree);
 
 // --- Condor banner ---
 interface FrameMeta {
