@@ -1,0 +1,4 @@
+[submodule "aoe2techtree"]
+	path = aoe2techtree
+	url = git@github.com:manjaroman2/aoe2techtree.git
+	branch = genie-backend
