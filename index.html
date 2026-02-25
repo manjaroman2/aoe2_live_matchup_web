@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AoE2 Live Matchup</title>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <div id="app">
+      <header>
+        <div id="header-brand">
+          <canvas id="condor-banner"></canvas>
+          <h1>AoE2 Live Matchup</h1>
+        </div>
+        <div id="player-box">
+          <div id="search-controls">
+            <input id="player-name" type="text" placeholder="Player name" />
+            <button id="btn-search" disabled>🔍</button>
+          </div>
+          <div id="player-locked" hidden>
+            <span id="locked-player-name"></span>
+            <span id="locked-player-id"></span>
+            <button id="btn-search-new" title="Search for another player">🔍</button>
+          </div>
+        </div>
+        <div id="header-right">
+          <span id="ws-status" class="status disconnected">Disconnected</span>
+        </div>
+      </header>
+
+      <main>
+        <section id="match-display">
+          <div id="match-placeholder">
+            <canvas id="monkey-parade"></canvas>
+            <span id="placeholder-text"></span>
+          </div>
+          <div id="search-results" hidden></div>
+          <div id="match-info" hidden>
+            <div class="match-header">
+              <div class="match-meta">
+                <span id="match-format"></span>
+                <span class="meta-sep">•</span>
+                <span id="match-map"></span>
+                <span class="meta-sep">•</span>
+                <span id="match-leaderboard"></span>
+                <span class="meta-sep">•</span>
+                <span id="match-server"></span>
+                <span class="meta-sep">•</span>
+                <span id="match-started"></span>
+              </div>
+              <a id="btn-watch-live" href="#" target="_blank">Watch Live</a>
+            </div>
+            <div id="players-grid"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

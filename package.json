@@ -1,0 +1,18 @@
+{
+  "name": "aoe2_live_matchup_web",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "server": "bun run server.ts"
+  },
+  "devDependencies": {
+    "@types/bun": "latest",
+    "vite": "^7.3.1"
+  },
+  "peerDependencies": {
+    "typescript": "^5"
+  }
+}
